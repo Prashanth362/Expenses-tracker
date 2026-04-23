@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h1>Daily Expense Tracker</h1>
+
+<form action="/add" method="POST">
+    <input type="number" name="amount" placeholder="Amount" required>
+    <input type="text" name="category" placeholder="Category" required>
+    <input type="date" name="date" required>
+    <button type="submit">Add</button>
+</form>
+
+<h2>Total: ₹ {{ total if total else 0 }}</h2>
+
+<!-- Filter -->
+<form method="GET">
+    <input type="text" name="category" placeholder="Filter by category">
+    <button type="submit">Filter</button>
+</form>
+
+<table border="1">
+    <tr>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+
+    {% for exp in expenses %}
+    <tr>
+        <td>{{ exp[1] }}</td>
+        <td>{{ exp[2] }}</td>
+        <td>{{ exp[3] }}</td>
+        <td><a href="/delete/{{ exp[0] }}">Delete</a></td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Expense Chart</h2>
+<canvas id="chart"></canvas>
+
+<script>
+const ctx = document.getElementById('chart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ labels|tojson }},
+        datasets: [{
+            label: 'Expenses',
+            data: {{ values|tojson }},
+            borderWidth: 1
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
